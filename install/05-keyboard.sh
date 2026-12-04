@@ -8,7 +8,8 @@
 #  - Fn-lock via Fn+Esc; default here: media keys first (as on Windows). The state is exposed in
 #    /sys/bus/hid/devices/*0B05:4B42*/fn_lock for the top-bar indicator proart-fnlock (user/)
 # Source: NVIDIA NV-Kernels 26.04_linux-nvidia drivers/hid/hid-asus.c + Omarchy patches 0002-0004
-#         + patches 0005 (backlight hotkey) and 0006 (fn_lock in sysfs) from this repository.
+#         + patches 0005 (backlight hotkey), 0006 (fn_lock in sysfs) and 0007 (display brightness
+#         keys) from this repository.
 # Remove: dkms remove hid-asus-proart/<version> --all; rm -rf /usr/src/hid-asus-proart-* \
 #         /etc/modprobe.d/hid-asus-proart.conf; update-initramfs -u
 # Run with: sudo bash install/05-keyboard.sh

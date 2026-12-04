@@ -1271,6 +1271,8 @@ static int asus_input_mapping(struct hid_device *hdev,
 	if (drvdata->quirks & QUIRK_NO_CONSUMER_USAGES &&
 		(usage->hid & HID_USAGE_PAGE) == HID_UP_CONSUMER) {
 		switch (usage->hid & HID_USAGE) {
+		case 0x6f: /* Display brightness up */
+		case 0x70: /* Display brightness down */
 		case 0xe2: /* Mute */
 		case 0xe9: /* Volume up */
 		case 0xea: /* Volume down */

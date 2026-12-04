@@ -1,0 +1,26 @@
+From: Brandon Sneed <brandon@redf.net>
+Subject: [PATCH] HID: asus: map the display brightness keys on the 0B05:4B42 keyboard
+
+The 0B05:4B42 keyboard (ASUS ProArt P16 H7607BA, Zenbook A16) reports its
+display brightness keys as standard Consumer usages, 0x70 (Display
+Brightness Decrement) and 0x6f (Display Brightness Increment), in report 3:
+"03 70 00" and "03 6f 00". Its I2C_KEYBOARD_QUIRKS include
+QUIRK_NO_CONSUMER_USAGES, which lets only mute and the volume keys through
+from the Consumer page, so both brightness keys were dropped and no input
+event was ever produced.
+
+Let 0x6f and 0x70 through as well. hid-input's default mapping turns them
+into KEY_BRIGHTNESSUP and KEY_BRIGHTNESSDOWN, which the desktop already
+handles.
+---
+--- a/drivers/hid/hid-asus.c
++++ b/drivers/hid/hid-asus.c
+@@ -1271,6 +1271,8 @@
+ 	if (drvdata->quirks & QUIRK_NO_CONSUMER_USAGES &&
+ 		(usage->hid & HID_USAGE_PAGE) == HID_UP_CONSUMER) {
+ 		switch (usage->hid & HID_USAGE) {
++		case 0x6f: /* Display brightness up */
++		case 0x70: /* Display brightness down */
+ 		case 0xe2: /* Mute */
+ 		case 0xe9: /* Volume up */
+ 		case 0xea: /* Volume down */
