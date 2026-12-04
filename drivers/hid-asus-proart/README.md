@@ -1,7 +1,7 @@
 # hid-asus-proart
 
 `hid-asus` from NVIDIA's `NV-Kernels` tree (branch `26.04_linux-nvidia`, which already contains the
-upstream Zenbook A16 / `0B05:4B42` support) with three patches from the Omarchy project and two of our own
+upstream Zenbook A16 / `0B05:4B42` support) with three patches from the Omarchy project and three of our own
 (`patches/`, originally written for the ASUS ProArt P14 H7407BA, same keyboard):
 
 - `0002` register the `0B05:4B42` keyboard backlight without asus-wmi (x86-only) and zero-pad short
@@ -17,6 +17,10 @@ upstream Zenbook A16 / `0B05:4B42` support) with three patches from the Omarchy 
 - `0006` (this repository) expose the Fn-lock state as `fn_lock` on the HID device
   (`/sys/bus/hid/devices/*0B05:4B42*/fn_lock`, 1 = F1-F12 first, 0 = media keys first), announce
   Fn+Esc changes with `sysfs_notify()` and allow root to set it. Used by `user/bin/proart-fnlock`.
+- `0007` (this repository) map the display brightness keys (F5/F6). The keyboard reports them as
+  Consumer usages `0x70`/`0x6f` in report 3, and `QUIRK_NO_CONSUMER_USAGES` let only mute and the
+  volume keys through, so both were dropped. hid-input's default mapping now turns them into
+  `KEY_BRIGHTNESSDOWN`/`KEY_BRIGHTNESSUP`.
 
 `hid-asus.c` and `hid-ids.h` are the patched files; the patches are kept for reference.
 Install: `install/05-keyboard.sh` (DKMS, `fnlock_default=0` = media keys first).

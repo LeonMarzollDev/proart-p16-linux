@@ -408,7 +408,7 @@ from `asus_kbd_register_leds()`, which never runs for this keyboard on arm64 (th
 goes through asus-wmi, x86-only). Result: the backlight keeps fading in and out (OOBE demo mode), no
 backlight control, `Fn+Esc` does nothing. Omarchy's patches address all three (`drivers/hid-asus-proart`).
 
-Two more problems showed up on the P16 and are fixed by patches 0005/0006 of this repository:
+Three more problems showed up on the P16 and are fixed by patches 0005-0007 of this repository:
 
 - **Backlight key (F4).** The keyboard sends vendor report `5a c7` (usage `0xc7`), which hid-asus maps
   to `KEY_KBDILLUMTOGGLE` and only forwards to asus-wmi. Without asus-wmi the key reached GNOME,
@@ -420,6 +420,11 @@ Two more problems showed up on the P16 and are fixed by patches 0005/0006 of thi
   (1 = F1-F12 first, 0 = media keys first) with `sysfs_notify()` on `Fn+Esc`; `user/bin/proart-fnlock`
   polls it (POLLPRI) and shows an AppIndicator label (`F1–F12` / `Media`) plus a transient notification.
   GNOME's own OSD (`org.gnome.Shell.ShowOSD`) is not allowed for third-party callers.
+- **Display brightness keys (F5/F6).** They arrive as Consumer usages in report 3: `03 70 00`
+  (Display Brightness Decrement) and `03 6f 00` (Increment). `I2C_KEYBOARD_QUIRKS` includes
+  `QUIRK_NO_CONSUMER_USAGES`, whose allow-list held only mute and volume, so neither key ever became
+  an input event (`tools/key-events.py` shows the raw reports with no key line after them).
+  Patch 0007 adds `0x6f`/`0x70` to the allow-list; hid-input maps them to `KEY_BRIGHTNESSUP`/`DOWN`.
 - **Installing into a running session.** UPower and gsd-power look for keyboard backlights only at
   startup; gsd-power then keeps a 0..0 range (`gsd_power_backlight_abs_to_percentage: assertion
   'max > min' failed` on every F4 press). gsd-power refuses `systemctl --user restart`
